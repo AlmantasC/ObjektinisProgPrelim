@@ -2,7 +2,6 @@
 #include <iostream>
 #include <string>
 #include <fstream>
-#include <algorithm>
 
 std::string getFile() {
     std::string failas;
@@ -17,16 +16,18 @@ std::string getFile() {
             return failas;
         }
         catch (const std::runtime_error& e) {
-            std::cout << e.what() << ", pabandykite dar karta: ";
+            std::cout << e.what() << ", pabandykite dar kartą: ";
             std::cin >> failas;
         }
     }
-};
+}
 
-void clean(std::string &s){
-    for (int i = 0; i < s.size(); i++) {
-        s[i]=tolower(s[i]);
-        if (s[i]==',' || s[i]=='-' || s[i]=='?' || s[i]=='.' || s[i]=='"' || s[i]=='!' || s[i]==':' || s[i]==';' || s[i]=='(' || s[i]==')' || s[i]=='<' || s[i]=='>' || s[i]=='\'' || s[i]=='„'|| s[i]=='“' || s[i]=='–') {
+void clean(std::string &s) {
+    for (int i = 0; i < (int)s.size(); i++) {
+        s[i] = tolower(s[i]);
+        if (s[i]==',' || s[i]=='-' || s[i]=='?' || s[i]=='.' || s[i]=='"' ||
+            s[i]=='!' || s[i]==':' || s[i]==';' || s[i]=='(' || s[i]==')' ||
+            s[i]=='<' || s[i]=='>' || s[i]=='\'' ) {
             s.erase(i, 1);
             i--;
         }

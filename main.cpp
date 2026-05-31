@@ -1,25 +1,68 @@
 #include <iostream>
 #include <map>
+#include <vector>
+#include <set>
+#include <string>
+#include <fstream>
+#include <sstream>
+#include <regex>
 #include "mylib.h"
 #include <windows.h>
-#include <fstream>
-
 using std::string;
 
-int main()
-{
+int main() {
     SetConsoleOutputCP(65001);
     SetConsoleCP(65001);
-    std::map<string, int> A;
-    string x, failas=getFile();
 
+    string failas = getFile();
     std::ifstream fin(failas);
-    while (fin>>x) {
-        clean(x);
-        if (!x.empty()) ++A[x];
+
+    std::map<string, std::set<int>> kryzmineNuoroda;
+    std::map<string, int> skaicius;
+
+    string eilute;
+    int eilNr = 0;
+    while (std::getline(fin, eilute)) {
+        eilNr++;
+        std::istringstream srautas(eilute);
+        string zodis;
+        while (srautas >> zodis) {
+            clean(zodis);
+            if (!zodis.empty()) {
+                skaicius[zodis]++;
+                kryzmineNuoroda[zodis].insert(eilNr);
+            }
+        }
+    }
+    fin.close();
+
+    // žodžiai pasikartojantys >1 kartą
+    {
+        std::ofstream fout("zodziai.txt");
+        for (auto& p : skaicius)
+            if (p.second > 1)
+                fout << p.first << ": " << p.second << '\n';
     }
 
-    std::ofstream fout("zodziai.txt");
-    for (auto i: A) if (i.second>1) fout<< i.first<<": "<< i.second<< '\n';
+    // cross-reference lentelė
+    {
+        std::ofstream fout("kryzmineNuoroda.txt");
+        for (auto& p : kryzmineNuoroda) {
+            if (skaicius[p.first] > 1) {
+                fout << p.first << ": ";
+                bool pirmas = true;
+                for (int nr : p.second) {
+                    if (!pirmas) fout << ", ";
+                    fout << nr;
+                    pirmas = false;
+                }
+                fout << '\n';
+            }
+        }
+    }
+
+    std::cout << "Sukurta:\n"
+              << "  zodziai.txt         - (žodžiai pasikartojantys >1 kartą)\n"
+              << "  kryzmineNuoroda.txt - cross-reference (zodis: eilutes)\n";
     return 0;
 }
