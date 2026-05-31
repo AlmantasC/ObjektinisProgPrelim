@@ -1,9 +1,23 @@
 #include <iostream>
-
-using namespace std;
+#include <map>
+#include "mylib.h"
+#include <windows.h>
+#include <fstream>
+using std::string;
 
 int main()
 {
-    cout << "Hello world!" << endl;
+    SetConsoleOutputCP(65001);
+    SetConsoleCP(65001);
+    std::map<string, int> A;
+    string x, failas=getFile();
+
+    std::ifstream fin(failas);
+    while (fin>>x) {
+        ++A[x];
+    }
+
+    std::ofstream fout("zodziai.txt");
+    for (auto i: A) fout<< i.first<<": "<< i.second<< '\n';
     return 0;
 }
