@@ -61,8 +61,29 @@ int main() {
         }
     }
 
+        // URL ištraukimas
+    std::ifstream fin2(failas);
+    std::string visastekstas((std::istreambuf_iterator<char>(fin2)),
+                              std::istreambuf_iterator<char>());
+    fin2.close();
+
+    std::regex urlRegex("(https?://[^\\s<>\"']+|www\\.[^\\s<>\"']+|[a-zA-Z0-9]([a-zA-Z0-9\\-]*[a-zA-Z0-9])?\\.(?:lt|com|org|net|edu|gov|io|eu|lv|ee|de|uk|fr)(?:/[^\\s<>\"']*)?)"  );
+
+    std::ofstream fout3("url.txt");
+    std::set<string> rasti;
+    auto pradzia = std::sregex_iterator(visastekstas.begin(), visastekstas.end(), urlRegex);
+    auto pabaiga = std::sregex_iterator();
+    for (auto it = pradzia; it != pabaiga; ++it) {
+        string url = (*it)[0].str();
+        while (!url.empty() && (url.back()=='.' || url.back()==','))
+            url.pop_back();
+        if (rasti.insert(url).second)
+            fout3 << url << '\n';
+    }
+
     std::cout << "Sukurta:\n"
               << "  zodziai.txt         - (žodžiai pasikartojantys >1 kartą)\n"
-              << "  kryzmineNuoroda.txt - cross-reference (zodis: eilutes)\n";
+              << "  kryzmineNuoroda.txt - cross-reference (zodis: eilutes)\n"
+              << "  url.txt             - rasti URL\n";
     return 0;
 }
