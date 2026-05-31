@@ -1,19 +1,40 @@
 #include <iostream>
 #include <map>
-#include <vector>
 #include <set>
+#include <unordered_set>
 #include <string>
 #include <fstream>
 #include <sstream>
 #include <regex>
 #include "mylib.h"
-#include <windows.h>
+
 using std::string;
 
-int main() {
-    SetConsoleOutputCP(65001);
-    SetConsoleCP(65001);
+// Build a regex alternation from the TLD set, longest first (already sorted in tlds.txt)
+std::string buildTldAlt(const std::unordered_set<string> &tlds) {
+    // Sort longest first so greedy match prefers e.g. "travelersinsurance" over "travel"
+    std::vector<string> v(tlds.begin(), tlds.end());
+    std::sort(v.begin(), v.end(), [](const string &a, const string &b){
+        return a.size() > b.size();
+    });
+    std::string alt;
+    for (const auto &t : v) {
+        if (!alt.empty()) alt += '|';
+        alt += t;
+    }
+    return alt;
+}
 
+int main() {
+    // Load TLD list
+    auto tlds = loadTlds("tlds.txt");
+    if (tlds.empty()) {
+        std::cerr << "Ispejimas: tlds.txt nerastas arba tuscias, naudojamas atsarginis TLD sarasas.\n";
+        for (const auto &t : {"lt","com","org","net","edu","gov","io","eu","lv","ee","de","uk","fr"})
+            tlds.insert(t);
+    }
+
+    // --- 1 & 2: Žodžių skaičiavimas + cross-reference ---
     string failas = getFile();
     std::ifstream fin(failas);
 
@@ -36,18 +57,18 @@ int main() {
     }
     fin.close();
 
-    // žodžiai pasikartojantys >1 kartą
+    // 1: zodziai.txt
     {
         std::ofstream fout("zodziai.txt");
-        for (auto& p : skaicius)
+        for (auto &p : skaicius)
             if (p.second > 1)
                 fout << p.first << ": " << p.second << '\n';
     }
 
-    // cross-reference lentelė
+    // 2: kryzmineNuoroda.txt
     {
         std::ofstream fout("kryzmineNuoroda.txt");
-        for (auto& p : kryzmineNuoroda) {
+        for (auto &p : kryzmineNuoroda) {
             if (skaicius[p.first] > 1) {
                 fout << p.first << ": ";
                 bool pirmas = true;
@@ -61,28 +82,34 @@ int main() {
         }
     }
 
-        // URL ištraukimas
+    // --- 3: URL ištraukimas su IANA TLD ---
     std::ifstream fin2(failas);
-    std::string visastekstas((std::istreambuf_iterator<char>(fin2)),
-                              std::istreambuf_iterator<char>());
+    string visastekstas((std::istreambuf_iterator<char>(fin2)),
+                         std::istreambuf_iterator<char>());
     fin2.close();
 
-    std::regex urlRegex("(https?://[^\\s<>\"']+|www\\.[^\\s<>\"']+|[a-zA-Z0-9]([a-zA-Z0-9\\-]*[a-zA-Z0-9])?\\.(?:lt|com|org|net|edu|gov|io|eu|lv|ee|de|uk|fr)(?:/[^\\s<>\"']*)?)"  );
+    string tldAlt = buildTldAlt(tlds);
+    // Pattern: https?://...  |  www....  |  host.TLD(/path)?
+    string pattern =
+        "(https?://[^\\s<>\"']+"
+        "|www\\.[^\\s<>\"']+"
+        "|(?:[a-zA-Z0-9](?:[a-zA-Z0-9\\-]*[a-zA-Z0-9])?[.])*[a-zA-Z0-9](?:[a-zA-Z0-9\\-]*[a-zA-Z0-9])?[.](?:" + tldAlt + ")(?:/[^\\s<>\"']*)?)";
+
+    std::regex urlRegex(pattern, std::regex::icase);
 
     std::ofstream fout3("url.txt");
     std::set<string> rasti;
-    auto pradzia = std::sregex_iterator(visastekstas.begin(), visastekstas.end(), urlRegex);
-    auto pabaiga = std::sregex_iterator();
-    for (auto it = pradzia; it != pabaiga; ++it) {
+    auto pr = std::sregex_iterator(visastekstas.begin(), visastekstas.end(), urlRegex);
+    for (auto it = pr; it != std::sregex_iterator(); ++it) {
         string url = (*it)[0].str();
-        while (!url.empty() && (url.back()=='.' || url.back()==','))
+        while (!url.empty() && (url.back() == '.' || url.back() == ','))
             url.pop_back();
         if (rasti.insert(url).second)
             fout3 << url << '\n';
     }
 
-    std::cout << "Sukurta:\n"
-              << "  zodziai.txt         - (žodžiai pasikartojantys >1 kartą)\n"
+    std::cout << "Atlikta!\n"
+              << "  zodziai.txt         - dazni zodziai su skaiciumi\n"
               << "  kryzmineNuoroda.txt - cross-reference (zodis: eilutes)\n"
               << "  url.txt             - rasti URL\n";
     return 0;
