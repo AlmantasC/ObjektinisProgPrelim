@@ -2,6 +2,8 @@
 #include <iostream>
 #include <string>
 #include <fstream>
+#include <algorithm>
+
 std::string getFile() {
     std::string failas;
     std::cout << "Įveskite failo pavadinimą: ";
@@ -20,3 +22,13 @@ std::string getFile() {
         }
     }
 };
+
+void clean(std::string &s){
+    for (int i = 0; i < s.size(); i++) {
+        s[i]=tolower(s[i]);
+        if (s[i]==',' || s[i]=='-' || s[i]=='?' || s[i]=='.' || s[i]=='"' || s[i]=='!' || s[i]==':' || s[i]==';' || s[i]=='(' || s[i]==')' || s[i]=='<' || s[i]=='>' || s[i]=='\'' || s[i]=='„'|| s[i]=='“' || s[i]=='–') {
+            s.erase(i, 1);
+            i--;
+        }
+    }
+}

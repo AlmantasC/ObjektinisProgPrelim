@@ -3,6 +3,7 @@
 #include "mylib.h"
 #include <windows.h>
 #include <fstream>
+
 using std::string;
 
 int main()
@@ -14,10 +15,11 @@ int main()
 
     std::ifstream fin(failas);
     while (fin>>x) {
-        ++A[x];
+        clean(x);
+        if (!x.empty()) ++A[x];
     }
 
     std::ofstream fout("zodziai.txt");
-    for (auto i: A) fout<< i.first<<": "<< i.second<< '\n';
+    for (auto i: A) if (i.second>1) fout<< i.first<<": "<< i.second<< '\n';
     return 0;
 }
