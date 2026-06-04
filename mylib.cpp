@@ -1,6 +1,7 @@
 #include "mylib.h"
 #include <iostream>
 #include <fstream>
+#include <map>
 #include <stdexcept>
 #include <unicode/unistr.h>
 #include <unicode/uchar.h>
@@ -67,4 +68,16 @@ std::unordered_set<std::string> loadTlds(const std::string &path) {
             tlds.insert(line);
     }
     return tlds;
+}
+
+void findBySubstring(const std::set<std::string> &zodziai, const std::string &paieska, std::ostream &out) {
+    int kiekis = 0;
+    for (auto it = zodziai.rbegin(); it != zodziai.rend(); ++it) {
+        if (it->find(paieska) != std::string::npos) {
+            out << *it << '\n';
+            kiekis++;
+        }
+    }
+    if (kiekis == 0)
+        out << "(nerasta)\n";
 }

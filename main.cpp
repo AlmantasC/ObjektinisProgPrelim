@@ -40,6 +40,7 @@ int main() {
 
     std::map<string, std::set<int>> kryzmineNuoroda;
     std::map<string, int> skaicius;
+    std::set<string> visiZodziai;
 
     string eilute;
     int eilNr = 0;
@@ -52,6 +53,7 @@ int main() {
             if (!zodis.empty()) {
                 skaicius[zodis]++;
                 kryzmineNuoroda[zodis].insert(eilNr);
+                visiZodziai.insert(zodis);
             }
         }
     }
@@ -111,6 +113,32 @@ int main() {
     std::cout << "Atlikta!\n"
               << "  zodziai.txt         - dazni zodziai su skaiciumi\n"
               << "  kryzmineNuoroda.txt - cross-reference (zodis: eilutes)\n"
-              << "  url.txt             - rasti URL\n";
+              << "  url.txt             - rasti URL\n\n";
+
+    // --- 4: Paieška pagal subeilutę ---
+    std::cout << "Iveskite ieskoma dali: ";
+    string paieska;
+    std::cin.ignore();
+    std::getline(std::cin, paieska);
+
+    if (!paieska.empty()) {
+        string paieskaMaz = paieska;
+        clean(paieskaMaz);
+
+        std::cout << "Isvesti i (f)aila ar (e)krana? ";
+        char pasirinkimas;
+        std::cin >> pasirinkimas;
+
+        if (pasirinkimas == 'f' || pasirinkimas == 'F') {
+            std::ofstream fout4("paieska.txt");
+            fout4 << "Fragmentas: \"" << paieskaMaz << "\"\n";
+            findBySubstring(visiZodziai, paieskaMaz, fout4);
+            std::cout << "  paieska.txt         - paieskas rezultatai\n";
+        } else {
+            std::cout << "Fragmentas: \"" << paieskaMaz << "\"\n";
+            findBySubstring(visiZodziai, paieskaMaz, std::cout);
+        }
+    }
+
     return 0;
 }
