@@ -93,7 +93,7 @@ int main() {
     string pattern =
         "(https?://[^\\s<>\"']+"
         "|www\\.[^\\s<>\"']+"
-        "|(?:[a-zA-Z0-9](?:[a-zA-Z0-9\\-]*[a-zA-Z0-9])?[.])*[a-zA-Z0-9](?:[a-zA-Z0-9\\-]*[a-zA-Z0-9])?[.](?:" + tldAlt + ")(?:/[^\\s<>\"']*)?)";
+        "|(?:[a-zA-Z0-9](?:[a-zA-Z0-9\\-]*[a-zA-Z0-9])?[.])*[a-zA-Z0-9](?:[a-zA-Z0-9\\-]*[a-zA-Z0-9])?[.](?:" + tldAlt + ")(?![a-zA-Z])(?:/[^\\s<>\"']*)?)";
 
     std::regex urlRegex(pattern, std::regex::icase);
 
